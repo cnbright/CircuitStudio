@@ -1,12 +1,14 @@
 # circuit_project
 
 #### 介绍
-用于NB项目电路调试，
+用于NB项目电路调试
 
 #### 仓库架构
 - docs：项目说明文档
 - lib：python库文件
 - exp：示例程序
+
+- tools：文档提及的各类软件
 
 
 
@@ -18,7 +20,7 @@
 - [色彩分析仪](docs/色彩分析仪.md)：色彩分析仪库的说明文档
 - [绘图](docs/绘图.md)：绘图库的说明文档
 
-- [Porch](https://docs.qq.com/slide/DUmV0Q3RLc3FHSHZa)：如何实现
+- [Porch](https://docs.qq.com/slide/DUmV0Q3RLc3FHSHZa)：基于CRU实现windows系统输出任意Porch DP信号
 
 - [专用治具](docs/专用治具.md)：各类IC专用治具的SOP
 
@@ -59,8 +61,8 @@ pic_window.py
 - AUX功能：基于各TCON AUX实现的各类功能示例
 - VCOM烧录：基于IIC的通用VCOM烧录程序，和基于各TCON AUX的专用VCOM烧录程序
 - VOP测试：针对各PMIC的IIC及AUX VOP测试程序
-- Gamma测试：
-- GUI自动化：
+- Gamma相关：Gamma自动调试&Gamma测试
+- GUI自动化：针对未提供接口的测试需求，基于pywinauto实现GUI自动化
 
 
 
