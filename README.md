@@ -12,15 +12,19 @@
 
 # Docs
 
-- [IIC通信](docs/IIC通信.md)
+- [IIC通信](docs/IIC通信.md)：USB转IIC模块的说明文档
 
-- [AUX通信](docs/AUX通信.md)
-- [色彩分析仪](docs/色彩分析仪.md)
-- [绘图](docs/绘图.md)
+- [AUX通信](docs/AUX通信.md)：AUX通信库的说明文档
+- [色彩分析仪](docs/色彩分析仪.md)：色彩分析仪库的说明文档
+- [绘图](docs/绘图.md)：绘图库的说明文档
+
+- [Porch](docs/porch.md)：如何实现
+
+- [专用治具](docs/专用治具.md)：各类IC专用治具的SOP
 
 
 
-# python库
+# Lib
 
 IIC通信库：
 
@@ -33,7 +37,6 @@ AUX通信库：
 
 ```cmd
 OperateCardLib.dll
-OperateCardLib.h
 OperateCardLib.py
 ```
 
@@ -51,7 +54,13 @@ pic_window.py
 
 
 
-# 例程
+# Exp
+
+- AUX功能：基于各TCON AUX实现的各类功能示例
+- VCOM烧录：基于IIC的通用VCOM烧录程序，和基于各TCON AUX的专用VCOM烧录程序
+- VOP测试：针对各PMIC的IIC及AUX VOP测试程序
+- Gamma测试：
+- GUI自动化：
 
 
 

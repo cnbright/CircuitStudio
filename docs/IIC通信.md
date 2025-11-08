@@ -4,6 +4,14 @@
 
 
 
+程序调用前，将IIC模块的GND SDA SCL对应连接到edp转板的相应引脚
+
+TODO
+
+
+
+## IIC通信
+
 进行IIC通信前需选中I2C模块句柄：
 
 ```python
@@ -21,11 +29,8 @@ jt.jtool.DevClose(handle)
 
 
 
-## IIC通信
-
 封装了以下通信函数：
 
 - `i2c_write_no_reg(handle, addr, data)`：单字节写
 - `i2c_write(handle, addr, reg, data)`：多字节写
 - `i2c_read(handle, addr, reg, length=1)`：读
-
