@@ -4,7 +4,7 @@
 
 
 
-程序调用前，将IIC模块的GND SDA SCL对应连接到edp转板的相应引脚
+程序调用前，将IIC模块的GND SDA SCL对应连接到edp转板的相应引脚，并将对应保护PIN拉高（一般连接到edp转板的GPIO5），对于带有保护PIN的产品，使用IIC OVER AUX时同样需要拉高；
 
 TODO
 
@@ -34,3 +34,4 @@ jt.jtool.DevClose(handle)
 - `i2c_write_no_reg(handle, addr, data)`：单字节写
 - `i2c_write(handle, addr, reg, data)`：多字节写
 - `i2c_read(handle, addr, reg, length=1)`：读
+
