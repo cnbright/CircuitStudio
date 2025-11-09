@@ -8,8 +8,6 @@
 - lib：python库文件
 - exp：示例程序
 
-- tools：文档提及的各类软件
-
 
 
 # Docs
@@ -21,9 +19,8 @@
 - [Porch](https://docs.qq.com/slide/DUmV0Q3RLc3FHSHZa)：基于CRU实现windows系统输出任意Porch DP信号
 - [专用治具](docs/专用治具.md)：各类IC专用治具的SOP
 - [pywinauto](docs/pywinauto.md)：基于pywinauto实现windows GUI自动化的说明
-- Code修改
 
-
+- 合成code：基于ImHex对code bin文件修改
 
 
 
@@ -64,6 +61,5 @@ pic_window.py
 - VOP测试：针对各PMIC的IIC及AUX VOP测试程序
 - Gamma相关：Gamma自动调试&Gamma测试
 - GUI自动化：针对未提供接口的测试需求，基于pywinauto实现GUI自动化
-
-
+- H7 Tool：使用H7 TOOL编程实现脱机烧录、调试PMIC等功能
 

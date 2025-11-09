@@ -6,7 +6,7 @@
 
 程序调用前，将IIC模块的GND SDA SCL对应连接到edp转板的相应引脚，并将对应保护PIN拉高（一般连接到edp转板的GPIO5），对于带有保护PIN的产品，使用IIC OVER AUX时同样需要拉高；
 
-TODO
+![image-20251109195212198](IIC通信.assets/image-20251109195212198.png)
 
 
 

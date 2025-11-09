@@ -16,7 +16,7 @@ for proc in psutil.process_iter(['pid', 'name']):
 else:
     raise RuntimeError("未找到 Adjust_PMIC_20231123_1754.exe 进程")
 
-# 2. 连接到该进程
+# 2. 连接到该进程，优先使用uia后端
 app = Application(backend="uia").connect(process=pid)
 
 # 3. 拿到主窗口
@@ -41,9 +41,11 @@ index.click()
 
 # 控件类型
 
-| control_type |              |
-| ------------ | ------------ |
-| Button       |              |
-| RadioButton  |              |
-| Edit         | 文本百年机框 |
+常用的控件类型
+
+| control_type | 控件   |
+| ------------ | ------ |
+| Button       | 按钮   |
+| RadioButton  | 单选框 |
+| Edit         | 编辑栏 |
 
