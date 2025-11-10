@@ -342,7 +342,31 @@ class Parade_TC3410(OperateCardLib):
         self.write_dpcd(0x00491, bytes([tc3410_page]))
         self.write_dpcd(0x00492, bytes([tc3410_reg]))# 6d 6C为两个L0寄存器
         self.write_dpcd(0x00493, bytes([reg_val]))# 寄存器值
-        self.write_dpcd(0x00490, b"\x00")  
+        self.write_dpcd(0x00490, b"\x00")
+
+
+    def tc3410_reg_read(self, tc3410_page, tc3410_reg):
+        self.write_dpcd(0x00490, b"\x00")
+        self.write_dpcd(0x00490, b"\x50")
+        self.write_dpcd(0x00490, b"\x41")
+        self.write_dpcd(0x00490, b"\x52")
+        self.write_dpcd(0x00490, b"\x41")
+        self.write_dpcd(0x00490, b"\x41")
+        self.write_dpcd(0x00490, b"\x55")
+        self.write_dpcd(0x00490, b"\x58")
+        self.write_dpcd(0x00490, b"\x2D")
+        self.write_dpcd(0x00490, b"\x52")
+        self.write_dpcd(0x00490, b"\x45")
+        self.write_dpcd(0x00490, b"\x47")
+
+        base = self.read_dpcd(0x00490, 1)
+        #print("DPCD[00000..0000F] =", base.hex(" ").upper())
+
+        self.write_dpcd(0x00491, bytes([tc3410_page]))
+        self.write_dpcd(0x00492, bytes([tc3410_reg]))# 6d 6C为两个L0寄存器
+        result = self.read_dpcd(0x00493, 1)# 寄存器值
+        self.write_dpcd(0x00490, b"\x00")
+        return result
 
 
     def change_gamma(self, tc3410_reg, reg_val):
