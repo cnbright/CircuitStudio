@@ -20,6 +20,7 @@
 - [专用治具](docs/专用治具.md)：各类IC专用治具的SOP
 - [pywinauto](docs/pywinauto.md)：基于pywinauto实现windows GUI自动化的说明
 - [合成code](docs/合成code.md)：基于ImHex对code bin文件修改
+- [L600 AUX通讯](docs/L600_AUX.md)：L600 AUX通信流程的说明
 
 
 

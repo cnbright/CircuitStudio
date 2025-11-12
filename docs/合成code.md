@@ -61,7 +61,7 @@ Gamma寄存器位于![image-20251110153230634](合成code.assets/image-202511101
 
 L255+ ，L254+,  L247+,  l223+,  L191+, L127+, L63+, L31+, L7+, L1+, L0+, L0-, L1- ....
 
-如FF后的04 63，对应了`WriteReg(0x04,0x62,0xFF)`中的Page 0x04和Reg 0x62
+如FF前的两个字节04 63，对应了`WriteReg(0x04,0x62,0xFF)`中的Page 0x04和Reg 0x62
 
 
 
