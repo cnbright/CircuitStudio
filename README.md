@@ -26,6 +26,14 @@
 
 # Lib
 
+依赖安装
+
+```shell
+pip install pyserial numpy pandas matplotlib opencv-python
+```
+
+
+
 IIC通信库：
 
 ```cmd
