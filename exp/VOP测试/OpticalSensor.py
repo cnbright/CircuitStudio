@@ -167,8 +167,6 @@ class F500Sensor:
     def GetJETA(self, timeout=2):
         recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f7 00', timeout=timeout, response_size=10, ignore_end=True)
 
-        print(recvAck)
-
         # 按照C代码的顺序提取字节（倒序取）
         tFma = bytes([recvAck[9], recvAck[8], recvAck[7], recvAck[6]])
         # 按照C的float解码（通常是小端序）
