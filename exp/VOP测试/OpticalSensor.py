@@ -3,39 +3,58 @@ import time
 import re
 import struct
 
-def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeout=1, response_size=64):
+
+
+def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeout=20, response_size=1024, ignore_end = False):
     """
-    打开指定串口，发送 HEX 命令，并读取返回数据，同时显示 HEX 和 ASCII。
+    打开指定串口，发送 HEX 命令，并读取返回数据，遇到 0x0D 时停止。
     :param port: 串口号，例如 'COM8'
     :param baudrate: 波特率，例如 9600、115200
     :param hex_cmd: 要发送的 HEX 命令字符串，字节间用空格分隔
     :param timeout: 读取超时时间（秒），仅对 `read()` 有效
-    :param response_size: 单次读取的最大字节数
+    :param response_size: 最大读取字节数
+    :EYE及CA采用相同的/r结尾，F500按长度确认结尾需启用ignore_end以仅做长度接收显示
     """
     try:
         with serial.Serial(port=port, baudrate=baudrate, timeout=timeout) as ser:
-            # 将 HEX 字符串转换为字节并发送
+            # 发送命令
             cmd_bytes = bytes.fromhex(hex_cmd)
             ser.write(cmd_bytes)
-            #print(f"Sent HEX: {cmd_bytes.hex().upper()}")
 
-            # 等待设备准备响应
-            time.sleep(0.1)
+            # 等待设备响应
+            time.sleep(0.05)
 
-            # 使用 read() 触发 timeout
-            response = ser.read(response_size)
+            # 循环接收直到 0x0D 或超时
+            response = bytearray()
+            start_time = time.time()
+
+            while True:
+                if ser.in_waiting:
+                    byte = ser.read(1)
+                    if not byte:
+                        break
+                    response += byte
+                    # 检查是否遇到 0x0D
+                    if byte == b'\x0D' and ignore_end==False:
+                        break
+                    # 防止过长响应
+                    if len(response) >= response_size:
+                        break
+                # 检查超时
+                if time.time() - start_time > timeout:
+                    break
+
             if response:
-                hex_resp = response.hex().upper()
-                # 尝试解码为 ASCII，替换无法解码的字符
+                hex_resp = response
+                # hex_resp = response.hex().upper()
                 ascii_resp = response.decode('ascii', errors='replace')
                 return hex_resp, ascii_resp
-                # print(f"Received HEX: {hex_resp}")
-                # print(f"Received ASCII: {ascii_resp}")
             else:
-                return 0x00,"Response Timeout"
-    except serial.SerialException as e:
-        return 0x00,"Serial error"
+                return 0x00, "Response Timeout"
 
+    except serial.SerialException as e:
+        return 0x00, f"Serial error: {e}"
+    
 
 
 class CA527Sensor:
@@ -58,10 +77,10 @@ class CA527Sensor:
     def JETAmode(self, timeout=2):
         """切换到JETA模式"""
         send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 4d 53 2c 32 0D', timeout=2)
-        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='46 43 53 2c 31 2c 31 0D', timeout=2)
-        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 43 48 2c 30 0D', timeout=2)
+        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='46 43 53 2c 31 2c 31 0D', timeout=5)
+        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 43 48 2c 30 0D', timeout=5)
         send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='5a 52 43 0D', timeout=20)
-        return send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 43 53 2c 31 2c 31 2c 30 2c 32 0D', timeout=2) # 1Hz sample？
+        return send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 43 53 2c 31 2c 31 2c 30 2c 32 0D', timeout=5) # 1Hz sample？
 
 
     def GetXYZ(self, timeout=0.5):
@@ -78,7 +97,7 @@ class CA527Sensor:
             hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 31 0D', timeout=timeout)
             return ascii_data
         else:
-            send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 45 53 2c 31 0D', timeout=0.5)
+            send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 45 53 2c 31 0D', timeout=5)
             hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 30 0D', timeout=timeout)
             parts = ascii_data.split(',')
             return abs(float(parts[3]))
@@ -88,24 +107,24 @@ class CA527Sensor:
 class CA410Sensor(CA527Sensor):
     def JETAmode(self, timeout=2):
         """切换到JETA模式"""
-        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 4d 53 2c 30 0D', timeout=1)
-        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='46 4d 53 2c 31 0D', timeout=1)
+        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 4d 53 2c 30 0D', timeout=2)
+        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='46 4d 53 2c 31 0D', timeout=2)
         send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 43 53 2c 31 2c 39 0D', timeout=1) # 采样间隔1Hz 数量512
         hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='5a 52 43 0D', timeout=5) # 校0
-        time.sleep(4)
         return ascii_data
     
-    def GetJETA(self, timeout=0.2, sepctrum = False):
-        """获取 JETA 值"""
-        if sepctrum:
-            send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 45 53 2c 31 0D', timeout=2) #执行测量
-            hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 31 0D', timeout=timeout) #获取JEITA频谱
-            return ascii_data
-        else:
-            send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 45 53 2c 31 0D', timeout=1.5) #执行测量
-            hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 31 2c 30 0D', timeout=timeout) #获取JIETA值
-            parts = ascii_data.split(',')
-            return abs(float(parts[3]))
+    def GetJETA(self, timeout=5):
+        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 45 53 2c 31 0D') #执行测量
+        hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 31 2c 30 0D', timeout=timeout) #获取JIETA值
+        parts = ascii_data.split(',')
+        return abs(float(parts[3]))
+        
+    def GetJETASepctrum(self, timeout=12):
+        send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4d 45 53 2c 31 0D') #执行测量
+        hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 31 2c 30 0D') #获取JIETA值
+        # 6-65Hz Step 1Hz
+        __, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4a 44 52 2c 31 2c 31 0D', timeout=timeout) #获取JEITA频谱
+        return [float(x) for x in ascii_data.split(',')[2:]]
 
 
 
@@ -118,7 +137,7 @@ class F500Sensor:
         self.baudrate = baudrate
 
     def GetXYZ(self, timeout=1):
-        recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f5 00', timeout=timeout, response_size=64)
+        recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f5 00', timeout=timeout, response_size=30, ignore_end=True)
 
         # 按照C代码的顺序提取字节（倒序取）
         tX = bytes([recvAck[13], recvAck[12], recvAck[11], recvAck[10],
@@ -136,7 +155,7 @@ class F500Sensor:
         return pX, pY, pZ
 
     def GetFMA(self, timeout=1):
-        recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f6 00', timeout=timeout, response_size=64)
+        recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f6 00', timeout=timeout, response_size=10, ignore_end=True)
 
         # 按照C代码的顺序提取字节（倒序取）
         tFma = bytes([recvAck[9], recvAck[8], recvAck[7], recvAck[6]])
@@ -145,8 +164,10 @@ class F500Sensor:
 
         return pFma
 
-    def GetJETA(self, timeout=1):
-        recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f7 00', timeout=timeout, response_size=64)
+    def GetJETA(self, timeout=2):
+        recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f7 00', timeout=timeout, response_size=10, ignore_end=True)
+
+        print(recvAck)
 
         # 按照C代码的顺序提取字节（倒序取）
         tFma = bytes([recvAck[9], recvAck[8], recvAck[7], recvAck[6]])
@@ -159,9 +180,9 @@ class F500Sensor:
     # 0 开始显示，1 锁定显示
     def LockSensor(self, flag, timeout=1):
         if(flag):
-            recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 01', timeout=timeout, response_size=64)
+            recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 01', timeout=timeout, response_size=8, ignore_end=True)
         else:
-            recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 00', timeout=timeout, response_size=64)
+            recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 00', timeout=timeout, response_size=8, ignore_end=True)
 
         return recvAck
     

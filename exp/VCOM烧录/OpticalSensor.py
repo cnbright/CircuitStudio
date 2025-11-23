@@ -3,7 +3,9 @@ import time
 import re
 import struct
 
-def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeout=20, response_size=1024):
+
+
+def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeout=20, response_size=1024, ignore_end = False):
     """
     打开指定串口，发送 HEX 命令，并读取返回数据，遇到 0x0D 时停止。
     :param port: 串口号，例如 'COM8'
@@ -11,6 +13,7 @@ def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeou
     :param hex_cmd: 要发送的 HEX 命令字符串，字节间用空格分隔
     :param timeout: 读取超时时间（秒），仅对 `read()` 有效
     :param response_size: 最大读取字节数
+    :EYE及CA采用相同的/r结尾，F500按长度确认结尾需启用ignore_end以仅做长度接收显示
     """
     try:
         with serial.Serial(port=port, baudrate=baudrate, timeout=timeout) as ser:
@@ -32,7 +35,7 @@ def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeou
                         break
                     response += byte
                     # 检查是否遇到 0x0D
-                    if byte == b'\x0D':
+                    if byte == b'\x0D' and ignore_end==False:
                         break
                     # 防止过长响应
                     if len(response) >= response_size:
@@ -42,7 +45,8 @@ def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeou
                     break
 
             if response:
-                hex_resp = response.hex().upper()
+                hex_resp = response
+                # hex_resp = response.hex().upper()
                 ascii_resp = response.decode('ascii', errors='replace')
                 return hex_resp, ascii_resp
             else:
@@ -50,9 +54,7 @@ def send_and_receive(port='COM8', baudrate=115200, hex_cmd='4A 54 41 0D', timeou
 
     except serial.SerialException as e:
         return 0x00, f"Serial error: {e}"
-
-
-
+    
 
 
 class CA527Sensor:
@@ -135,7 +137,7 @@ class F500Sensor:
         self.baudrate = baudrate
 
     def GetXYZ(self, timeout=1):
-        recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f5 00', timeout=timeout, response_size=64)
+        recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f5 00', timeout=timeout, response_size=30, ignore_end=True)
 
         # 按照C代码的顺序提取字节（倒序取）
         tX = bytes([recvAck[13], recvAck[12], recvAck[11], recvAck[10],
@@ -153,7 +155,7 @@ class F500Sensor:
         return pX, pY, pZ
 
     def GetFMA(self, timeout=1):
-        recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f6 00', timeout=timeout, response_size=64)
+        recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f6 00', timeout=timeout, response_size=10, ignore_end=True)
 
         # 按照C代码的顺序提取字节（倒序取）
         tFma = bytes([recvAck[9], recvAck[8], recvAck[7], recvAck[6]])
@@ -162,8 +164,10 @@ class F500Sensor:
 
         return pFma
 
-    def GetJETA(self, timeout=1):
-        recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f7 00', timeout=timeout, response_size=64)
+    def GetJETA(self, timeout=2):
+        recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 f7 00', timeout=timeout, response_size=10, ignore_end=True)
+
+        print(recvAck)
 
         # 按照C代码的顺序提取字节（倒序取）
         tFma = bytes([recvAck[9], recvAck[8], recvAck[7], recvAck[6]])
@@ -176,9 +180,9 @@ class F500Sensor:
     # 0 开始显示，1 锁定显示
     def LockSensor(self, flag, timeout=1):
         if(flag):
-            recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 01', timeout=timeout, response_size=64)
+            recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 01', timeout=timeout, response_size=8, ignore_end=True)
         else:
-            recvAck = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 00', timeout=timeout, response_size=64)
+            recvAck, ___ = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='55 aa 88 77 1f 00', timeout=timeout, response_size=8, ignore_end=True)
 
         return recvAck
     
