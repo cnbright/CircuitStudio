@@ -254,6 +254,41 @@ class Parade_TC3410(OperateCardLib):
         self.write_dpcd(0x00480, b"\x00")
         self.write_dpcd(0x00480, b"\x00")
 
+    def iic_over_aux_read(self, slave_addr, reg_addr,lenth):
+        self.write_dpcd(0x00480, b"\x50")
+        self.write_dpcd(0x00480, b"\x41")
+        self.write_dpcd(0x00480, b"\x52")
+        self.write_dpcd(0x00480, b"\x41")
+        self.write_dpcd(0x00480, b"\x44")
+        self.write_dpcd(0x00480, b"\x45")
+        self.write_dpcd(0x00480, b"\x2D")
+        self.write_dpcd(0x00480, b"\x46")
+        self.write_dpcd(0x00480, b"\x57")
+        self.write_dpcd(0x00480, b"\x2D")
+        self.write_dpcd(0x00480, b"\x44")
+        self.write_dpcd(0x00480, b"\x50")
+        self.write_dpcd(0x00480, b"\x00")
+        self.write_dpcd(0x00480, b"\x06")
+        self.write_dpcd(0x00480, b"\x03")
+        self.write_dpcd(0x00480, b"\x03")
+
+        base = self.read_dpcd(0x00480, 1)
+        # print("DPCD[00000..0000F] =", base.hex(" ").upper())
+
+        self.write_dpcd(0x00482, b"\x80")
+        self.write_dpcd(0x0048B, b"\x90")
+        # 启用slave addr 采用8bit地址
+        # self.write_dpcd(0x0048E, b"\x47")
+        self.write_dpcd(0x0048E, bytes([slave_addr]))
+
+        # slave addr采用7bit地址
+        reasult = self.iic_read(slave_addr>>1, reg_addr, lenth)
+
+        self.write_dpcd(0x00480, b"\x00")
+        self.write_dpcd(0x00480, b"\x00")
+        return reasult
+
+
     # 最低位=0表示MTP,1 DAC, 
     def write_vcom(self, reg_val):
         self.write_dpcd(0x00480, b"\x50")
@@ -342,7 +377,31 @@ class Parade_TC3410(OperateCardLib):
         self.write_dpcd(0x00491, bytes([tc3410_page]))
         self.write_dpcd(0x00492, bytes([tc3410_reg]))# 6d 6C为两个L0寄存器
         self.write_dpcd(0x00493, bytes([reg_val]))# 寄存器值
-        self.write_dpcd(0x00490, b"\x00")  
+        self.write_dpcd(0x00490, b"\x00")
+
+
+    def tc3410_reg_read(self, tc3410_page, tc3410_reg):
+        self.write_dpcd(0x00490, b"\x00")
+        self.write_dpcd(0x00490, b"\x50")
+        self.write_dpcd(0x00490, b"\x41")
+        self.write_dpcd(0x00490, b"\x52")
+        self.write_dpcd(0x00490, b"\x41")
+        self.write_dpcd(0x00490, b"\x41")
+        self.write_dpcd(0x00490, b"\x55")
+        self.write_dpcd(0x00490, b"\x58")
+        self.write_dpcd(0x00490, b"\x2D")
+        self.write_dpcd(0x00490, b"\x52")
+        self.write_dpcd(0x00490, b"\x45")
+        self.write_dpcd(0x00490, b"\x47")
+
+        base = self.read_dpcd(0x00490, 1)
+        #print("DPCD[00000..0000F] =", base.hex(" ").upper())
+
+        self.write_dpcd(0x00491, bytes([tc3410_page]))
+        self.write_dpcd(0x00492, bytes([tc3410_reg]))# 6d 6C为两个L0寄存器
+        result = self.read_dpcd(0x00493, 1)# 寄存器值
+        self.write_dpcd(0x00490, b"\x00")
+        return result
 
 
     def change_gamma(self, tc3410_reg, reg_val):
@@ -449,6 +508,18 @@ class ANX_ANX2176(OperateCardLib):
         self.write_dpcd(0x004F0, b"\x0E\x00\x00\x30\x09")
         # IIC
         self.iic_write(slave_addr>>1, reg_addr, bytes(reg_val))
+
+    def iic_over_aux_read(self, slave_addr, reg_addr, length):
+        # TCON Can be accessed after writing password
+        self.write_dpcd(0x004F5, b"\x41\x56\x4F\x20\x16")
+        self.write_dpcd(0x004F0, b"\x0E\x00\x00\x00")
+        #card_lib.read_dpcd(0x004F4, 1)
+        self.write_dpcd(0x004F3, b"\x01")
+        #card_lib.read_dpcd(0x004F4, 1)
+        self.write_dpcd(0x004F0, b"\x0E\x00\x00\x30\x09")
+        # IIC
+        return self.iic_read(slave_addr>>1, reg_addr, length)
+
 
     def write_vcom(self, reg_val):
         self.write_dpcd(0x004F5, b"\x41\x56\x4F\x20\x16")
