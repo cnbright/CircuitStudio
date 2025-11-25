@@ -30,12 +30,14 @@ EDID对应下列地址：
 
 # ANX
 
-对于ANX，
+对于ANX 71876，
 0x1836~0x184b为对应Gamma寄存器，
 
 ![image-20251110161128173](合成code.assets/image-20251110161128173.png)
 
 > 对应osbid 0x0a, offset 0x0069~0x7E
+>
+> ANX 71877对应地址在1876-188b附近，或18B0附近
 
 
 
