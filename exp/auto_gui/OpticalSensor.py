@@ -208,7 +208,7 @@ class EYE200Sensor:
         self.port = port
         self.baudrate = baudrate
 
-    def calibrate_sensor(self, timeout=7):
+    def calibrate_sensor(self, timeout=10):
         """发送校准命令"""
         return send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='5A 52 43 20 2B 27 5C 72 27 0D', timeout=timeout)
 
@@ -222,7 +222,7 @@ class EYE200Sensor:
         return send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4D 44 53 2C 38 2B 27 5C 72 27 0D', timeout=timeout)
 
 
-    def GetXYZ(self, timeout=1):
+    def GetXYZ(self, timeout=2):
         """获取 XYZ 三色坐标"""
         hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4D 45 53 2C 5B 31 5D 0D', timeout=timeout)
         match = re.search(r'P1\s*([\d.]+);([\d.]+);([\d.]+)\r', ascii_data)
@@ -231,7 +231,7 @@ class EYE200Sensor:
         x_val, y_val, z_val = match.group(1, 2, 3)
         return float(x_val), float(y_val), float(z_val)
 
-    def GetJETA(self, timeout=2):
+    def GetJETA(self, timeout=5):
         """获取 JETA 值"""
         hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4A 54 41 0D', timeout=timeout)
         match = re.search(r'P1\s*([\d.]+)', ascii_data)
