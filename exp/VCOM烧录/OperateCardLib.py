@@ -455,6 +455,14 @@ class Nova_NT71877(OperateCardLib):
         self.iic_write_s(0x4F, reg_val)
 
 
+    def read_vcom(self):
+        # 启动TCON IIC OVER AUX功能
+        self.write_dpcd(0x00102, b'\xC0')
+        self.iic_write(0x60, 0x02, b"\x04\x00")
+        # 写入VCOM，VCOM同PARADE
+        return self.iic_read_s(0x4F)   
+
+
     def change_gamma(self, gamma_reg, reg_val):
         # 启动TCON IIC OVER AUX功能
         self.write_dpcd(0x00102, b'\xC0')
@@ -532,6 +540,15 @@ class ANX_ANX2176(OperateCardLib):
         # IIC
         self.iic_write_s(0x4F, reg_val)
 
+    def read_vcom(self):
+        self.write_dpcd(0x004F5, b"\x41\x56\x4F\x20\x16")
+        self.write_dpcd(0x004F0, b"\x0E\x00\x00\x00")
+        #card_lib.read_dpcd(0x004F4, 1)
+        self.write_dpcd(0x004F3, b"\x01")
+        #card_lib.read_dpcd(0x004F4, 1)
+        self.write_dpcd(0x004F0, b"\x0E\x00\x00\x30\x09")
+        # IIC
+        return self.iic_read_s(0x4F)
 
 
     def change_gamma(self, gamma_reg, reg_val):
