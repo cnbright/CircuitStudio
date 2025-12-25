@@ -33,7 +33,8 @@
 依赖安装
 
 ```shell
-pip install pyserial numpy pandas matplotlib opencv-python
+pip install pyserial numpy pandas matplotlib opencv-python notebook -i https://pypi.tuna.tsinghua.edu.cn/simple some-package
+
 ```
 
 
