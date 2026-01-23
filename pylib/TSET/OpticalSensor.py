@@ -221,7 +221,6 @@ class EYE200Sensor:
         """切换到JETA模式"""
         return send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4D 44 53 2C 38 2B 27 5C 72 27 0D', timeout=timeout)
 
-
     def GetXYZ(self, timeout=2):
         """获取 XYZ 三色坐标"""
         hex_data, ascii_data = send_and_receive(port=self.port, baudrate=self.baudrate, hex_cmd='4D 45 53 2C 5B 31 5D 0D', timeout=timeout)

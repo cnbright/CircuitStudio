@@ -460,7 +460,7 @@ class Nova_NT71877(OperateCardLib):
         self.write_dpcd(0x00102, b'\xC0')
         self.iic_write(0x60, 0x02, b"\x04\x00")
         # 写入VCOM，VCOM同PARADE
-        return self.iic_read_s(0x4F)   
+        return self.iic_read_s(0x4F)
 
 
     def change_gamma(self, gamma_reg, reg_val):

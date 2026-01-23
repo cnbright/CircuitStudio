@@ -127,4 +127,5 @@ write to 0x48 ack data: 0x00 0x00 !0x60 0x0B! 0x30 0x00 !0x5F! 0x79 0x03
 | NT50805  | -                                                            | `jt.i2c_write(handle=handle, addr=0x46, reg=0xFF, data=[0x80])` |
 | RT6755   | `jt.i2c_write(handle=handle, addr=0x46, reg=0x00, data=[0x65, 0x9A])` | `jt.i2c_write(handle=handle, addr=0x46, reg=0xFF, data=[0x80])` |
 | LX52042C |                                                              | `jt.i2c_write(handle=handle, addr=0x46, reg=0xFF, data=[0x80])` |
+| B802     |                                                              | `jt.i2c_write(handle=handle, addr=0x6D, reg=0xFF, data=[0x80])` |
 
