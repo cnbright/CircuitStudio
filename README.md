@@ -25,6 +25,7 @@
 - [pywinauto](docs/pywinauto.md)：基于pywinauto实现windows GUI自动化的说明
 - [合成code](docs/合成code.md)：基于ImHex对code bin文件修改
 - [L600 AUX通讯](docs/L600_AUX.md)：L600 AUX通信流程的说明
+- [AUX协议分析](docs/SaleaeLOGC.md)：基于Saleae Logic实现的AUX LLA&HLA解析AUX事务
 
 
 
