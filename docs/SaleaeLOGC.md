@@ -36,4 +36,4 @@ HLA仓库下载后，在Logic2内，Extensions->Load Existing Extension->选择�
 2. 在AUX LLA上添加AUX HLA，配置默认；
 3. 解析结果一般可只保留Summary;
 
-![image-20260329172855331](SaleaeLOGC.assets/image-20260329172855331.png)
+![image-20260329174954119](SaleaeLOGC.assets/image-20260329174954119.png)
