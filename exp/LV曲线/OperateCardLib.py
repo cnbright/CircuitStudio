@@ -290,7 +290,7 @@ class Parade_TC3410(OperateCardLib):
 
 
     # 最低位=0表示MTP,1 DAC, 
-    def write_vcom(self, reg_val):
+    def write_vcom(self, vcom_addr, reg_val):
         self.write_dpcd(0x00480, b"\x50")
         self.write_dpcd(0x00480, b"\x41")
         self.write_dpcd(0x00480, b"\x52")
@@ -316,13 +316,13 @@ class Parade_TC3410(OperateCardLib):
         self.write_dpcd(0x0048E, b"\x9F") # IIC addr
 
         # 0x03写入0x28,0x04写入0x14
-        self.iic_write_s(0x4F,reg_val)
+        self.iic_write_s(vcom_addr>>1,reg_val)
 
         self.write_dpcd(0x00480, b"\x00")
         self.write_dpcd(0x00480, b"\x00")
 
     # 最低位=0表示MTP,1 DAC, 
-    def read_vcom(self):
+    def read_vcom(self, vcom_addr):
         self.write_dpcd(0x00480, b"\x50")
         self.write_dpcd(0x00480, b"\x41")
         self.write_dpcd(0x00480, b"\x52")
@@ -348,7 +348,7 @@ class Parade_TC3410(OperateCardLib):
         self.write_dpcd(0x0048E, b"\x9F") # IIC addr
 
         # 0x03写入0x28,0x04写入0x14
-        result = self.iic_read_s(0x4F)
+        result = self.iic_read_s(vcom_addr>>1)
 
         self.write_dpcd(0x00480, b"\x00")
         self.write_dpcd(0x00480, b"\x00")
@@ -447,20 +447,20 @@ class Nova_NT71877(OperateCardLib):
         return self.iic_read(slave_addr>>1, reg_addr, len)
 
 
-    def write_vcom(self, reg_val):
+    def write_vcom(self, vcom_addr, reg_val):
         # 启动TCON IIC OVER AUX功能
         self.write_dpcd(0x00102, b'\xC0')
         self.iic_write(0x60, 0x02, b"\x04\x00")
         # 写入VCOM，VCOM同PARADE
-        self.iic_write_s(0x4F, reg_val)
+        self.iic_write_s(vcom_addr>>1, reg_val)
 
 
-    def read_vcom(self):
+    def read_vcom(self, vcom_addr):
         # 启动TCON IIC OVER AUX功能
         self.write_dpcd(0x00102, b'\xC0')
         self.iic_write(0x60, 0x02, b"\x04\x00")
         # 写入VCOM，VCOM同PARADE
-        return self.iic_read_s(0x4F)   
+        return self.iic_read_s(vcom_addr>>1)
 
 
     def change_gamma(self, gamma_reg, reg_val):
@@ -529,7 +529,7 @@ class ANX_ANX2176(OperateCardLib):
         return self.iic_read(slave_addr>>1, reg_addr, length)
 
 
-    def write_vcom(self, reg_val):
+    def write_vcom(self, vcom_addr, reg_val):
         self.write_dpcd(0x004F5, b"\x41\x56\x4F\x20\x16")
         self.write_dpcd(0x004F0, b"\x0E\x00\x00\x00")
         #card_lib.read_dpcd(0x004F4, 1)
@@ -538,9 +538,9 @@ class ANX_ANX2176(OperateCardLib):
         self.write_dpcd(0x004F0, b"\x0E\x00\x00\x30\x09")
         
         # IIC
-        self.iic_write_s(0x4F, reg_val)
+        self.iic_write_s(vcom_addr>>1, reg_val)
 
-    def read_vcom(self):
+    def read_vcom(self, vcom_addr):
         self.write_dpcd(0x004F5, b"\x41\x56\x4F\x20\x16")
         self.write_dpcd(0x004F0, b"\x0E\x00\x00\x00")
         #card_lib.read_dpcd(0x004F4, 1)
@@ -548,7 +548,7 @@ class ANX_ANX2176(OperateCardLib):
         #card_lib.read_dpcd(0x004F4, 1)
         self.write_dpcd(0x004F0, b"\x0E\x00\x00\x30\x09")
         # IIC
-        return self.iic_read_s(0x4F)
+        return self.iic_read_s(vcom_addr>>1)
 
 
     def change_gamma(self, gamma_reg, reg_val):
