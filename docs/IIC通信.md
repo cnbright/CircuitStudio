@@ -41,7 +41,7 @@ jt.jtool.DevClose(handle)
 
 # Himax IIC流程
 
-Himax的IIC通讯流程较其他IC比较复杂，
+Himax的IIC通讯流程较其他IC更复杂，
 
 
 

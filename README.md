@@ -16,6 +16,8 @@
 
 # Docs
 
+- [SPI通信](docs/SPI通信.md)：USB转SPI模块及FLASH烧录的说明文档
+
 - [IIC通信](docs/IIC通信.md)：USB转IIC模块的说明文档
 - [AUX通信](docs/AUX通信.md)：AUX通信库的说明文档
 - [色彩分析仪](docs/色彩分析仪.md)：色彩分析仪库的说明文档
@@ -76,4 +78,5 @@ pic_window.py
 - Gamma相关：Gamma自动调试&Gamma测试
 - GUI自动化：针对未提供接口的测试需求，基于pywinauto实现GUI自动化
 - H7 Tool：使用H7 TOOL编程实现脱机烧录、调试PMIC等功能
+- FLASH烧录：FLASH烧录&校验相关的示例
 
