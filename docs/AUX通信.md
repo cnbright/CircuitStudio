@@ -1,38 +1,46 @@
-# 显卡适配
+﻿# 显卡适配
 
-OperateCardLin实例对于不同的显卡需以不同参数初始化，在`card)lib.init(CardID)`内控制，针对不同显卡对应ID分别为intel_edp:0   intel_dp:1   amd_edp:2   nvidia:3  Qualcomm:5  amd_dp:6
+TCON对象直接继承`gpu_aux.AuxPort`，构造参数与`AuxPort`一致。本项目AUX示例默认使用 AMD DP：`index=1, gpu_index=0, backend="AMD"`。
 
-一次初始化流程如下，
+枚举GPU接口：
 
 ```python
+from gpu_aux import enumerate_gpus, enumerate_ports
 import OperateCardLib
 
-if __name__ == "__main__":
-    try:
-        # Assuming the DLL is named 'OperateCardLib.dll' and located in the same directory
-        dll_path = "./OperateCardLib.dll"
-        card_lib = OperateCardLib.ANX_ANX2176(dll_path)
+backend = "AMD"  # "NVIDIA" "INTEL"
 
-        # Initialize the card
-        # CardID是以下值;intel_edp:0   intel_dp:1   amd_edp:2   nvidia:3  Qualcomm:5  amd_dp:6
-        card_lib.init(6)
+for gpu_index, gpu in enumerate(enumerate_gpus(backend)):
+    print(f"GPU[{gpu_index}]: {gpu}")
 
-        read_data = card_lib.read_dpcd(0x0000, 16)
-        print("Read DPCD Data:", read_data.hex(" ").upper())
-
-        display(card_lib.parse_dpcd(read_data))
-
-        # Clean up
-        card_lib.free_lib()
-    finally:
-        del card_lib
-        
-
+    for port_index, port in enumerate(enumerate_ports(backend, gpu_index=gpu_index)):
+        print(
+            f"  Port[{port_index}] "
+            f"kind={port.kind}, identity={port.identity}"
+        )
 ```
 
-```cmd
-Read DPCD Data: 14 14 C4 41 00 10 01 C0 02 00 00 00 1F 0B 80 00
+```bash
+GPU[0]: Adapter(index=0, name='AMD Radeon 780M Graphics', display_name='\\\\.\\DISPLAY1', bus=100, device=0, function=0, backend='AMD')
+  Port[0] kind=eDP, identity=adl:0:0
+  Port[1] kind=DP, identity=adl:0:1
+  Port[2] kind=DP, identity=adl:0:5
+```
 
+一次初始化流程如下：
+
+```cmd
+card_lib = OperateCardLib.Nova_NT71877("DP", index=1, gpu_index=0, backend="AMD")
+try:
+    read_data = card_lib.read_dpcd(0x0000, 16)
+    print("Read DPCD Data:", read_data.hex(" ").upper())
+    display(card_lib.parse_dpcd(read_data))
+finally:
+    card_lib.close()
+```
+
+```bash
+Read DPCD Data: 14 14 C4 C1 00 00 01 C0 02 00 02 00 08 09 84 00
 {'DPCD v.': '1.4', 'Max Link Rate': '5.4Gbps/lane', 'Max Lane Count': '4-lane'}
 ```
 
@@ -44,7 +52,7 @@ Read DPCD Data: 14 14 C4 41 00 10 01 C0 02 00 00 00 1F 0B 80 00
 
 
 
-连接要通讯的屏幕时，尽量保证显卡仅通过DP和一块屏幕连接。对于一块显卡通过DP连接到多个显示器的情况，需要关闭其他显示器；
+AUX通讯基于GPU_AUX库，详细见[cnbright/gpu_aux: Pure Python DisplayPort AUX access for AMD, NVIDIA, and Intel GPUs](https://github.com/cnbright/gpu_aux)
 
 
 
@@ -57,10 +65,8 @@ Read DPCD Data: 14 14 C4 41 00 10 01 C0 02 00 00 00 1F 0B 80 00
   - DPCD读：`read_dpcd(self, addr: int, length: int)`
 
 - IIC OVER AUX通信
-  - IIC OVER AUX写：`iic_write(self, addr: int, offset: int, data: bytes)`
-  - IIC OVER AUX单字节写：`iic_write_s(self, addr: int, data: int)`
-  - IIC OVER AUX读：`iic_read(self, addr: int, offset: int, length: int)`
-  - IIC OVER AUX单字节读：`iic_read_s(self, addr: int) -> int`
+   - IIC OVER AUX写：`i2c_write(self, device: int, data: bytes)`，`device` 使用8-bit偶数写地址，`data` 需包含寄存器/offset字节
+  - IIC OVER AUX读：`i2c_read(self, device: int, length: int)`，读前如需设置offset，先写入offset payload
 
 > 对于IIC引出产品，IIC OVER AUX功能均可由IIC替代，原生IIC通讯流程更简单、速率更高
 
@@ -77,7 +83,7 @@ Read DPCD Data: 14 14 C4 41 00 10 01 C0 02 00 00 00 1F 0B 80 00
 - NOVA系列：`Nova_NT71877`
 - Parade系列：`Parade_TC3410`
 
-各TCON示例分别提供下列方法：
+各TCON示例分别提供下列方法，I2C地址均使用8-bit偶数写地址：
 
 > 以NOVA为例，各TCON略有不同
 

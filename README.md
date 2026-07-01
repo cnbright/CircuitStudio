@@ -36,7 +36,7 @@
 依赖安装
 
 ```shell
-pip install pyserial numpy pandas matplotlib opencv-python notebook pywinauto -i https://pypi.tuna.tsinghua.edu.cn/simple some-package
+pip install pyserial numpy pandas matplotlib opencv-python notebook pywinauto gpu-aux -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 ```
 
@@ -52,8 +52,8 @@ jtoollib.py
 AUX通信库：
 
 ```cmd
-OperateCardLib.dll
 OperateCardLib.py
+gpu-aux
 ```
 
 色彩分析仪库：
