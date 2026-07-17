@@ -16,7 +16,7 @@ Gamma寄存器对应下列地址：
 
 > TCON Page最高位置1 
 
-双击对应地址修改后，保存后得到的新Bin极为修改过的code。
+双击对应地址修改后，保存后得到的新Bin即为修改过的code。
 
 
 
@@ -71,7 +71,8 @@ EDID位于![image-20251110160005201](合成code.assets/image-20251110160005201.p
 
 修改完Bin后通过下述工具修复CRC后即可使用
 
-[BIN CRC 校验与修复工具](http://view.brightboy.top/view/display\parade_crc.html)
+[Parade CRC修复](http://view.brightboy.top/view/display\parade_crc.html)
+
 
 
 

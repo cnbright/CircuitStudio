@@ -90,7 +90,7 @@ class Parade_TC3410(_DefaultIndexAuxPort):
         self.write_dpcd(0x00482, b"\x80")
         self.write_dpcd(0x0048B, b"\x90")
         if slave_addr is not None:
-            self.write_dpcd(0x0048E, bytes([_check_i2c_addr8(slave_addr)]))
+            self.write_dpcd(0x0048E, bytes([_check_i2c_addr8(slave_addr)+1]))
 
     def _enable_vcom_i2c_over_aux(self) -> None:
         self._enable_i2c_over_aux()
@@ -194,10 +194,29 @@ class Nova_NT71877(_DefaultIndexAuxPort):
         _i2c_write_reg(self, 0xC0, page, [reg_addr, reg_val])
 
     def read_tcon_reg(self, page: int, reg_addr: int) -> str:
+        page = int(page)
+        reg_addr = int(reg_addr)
+        if not 0 <= page <= 0xFF:
+            raise ValueError(f"TCON page must be in range 0x00..0xFF, got 0x{page:X}")
+        if not 0 <= reg_addr <= 0xFF:
+            raise ValueError(
+                f"TCON register offset must be in range 0x00..0xFF, got 0x{reg_addr:X}"
+            )
+
         self._enable_i2c_over_aux()
-        _i2c_write_reg(self, 0xC2, page, [0x00])
-        result = _i2c_read_reg(self, 0xC2, page, 254)
-        return [hex(i) for i in list(result)][reg_addr - 1]
+        aux, port = self._require_open()
+        combined_read = getattr(aux, "_ddc", None)
+        lock = getattr(aux, "_lock", None)
+        if not callable(combined_read) or lock is None:
+            raise NotImplementedError(
+                "NT71877 TCON reads require combined I2C write/read support"
+            )
+
+        # NT71877 reads one complete 256-byte page in a repeated-start
+        # transaction. The returned page is indexed directly by reg_addr.
+        with lock:
+            result = combined_read(port, bytes((0xC2, page, 0x00)), 256)
+        return hex(result[reg_addr])
 
 
 class ANX_ANX2176(_DefaultIndexAuxPort):
